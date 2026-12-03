@@ -6,7 +6,7 @@
 
 Le manifeste de la conf demande de « publier ce que l'on mesure, démontrer ce que l'on affirme ». Depuis le haut de l'amphi, la seule chose mesurable était la surface capillaire du public. Nous l'avons donc mesurée.
 
-👉 **[Lire l'étude](https://VOTRE-LOGIN.github.io/calvitometre/)**
+👉 **[Lire l'étude](https://FrenchCalvass.github.io/calvitometre/)**
 
 ## Résultats principaux
 
