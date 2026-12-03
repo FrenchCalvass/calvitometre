@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Calvitomètre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: preprint scientifique d'un sérieux absolu sur un sujet parfaitement inutile
+   IDEA: un article déposé sur arXiv, section q-bio.CRANE
+   PICTURE: plan de l'amphi vu du dessus, chaque crâne est un point coloré (schématique, aucun siège réel)
+   COLOUR and TYPE: blanc papier, encre noire, vert À la French en accent; Silkscreen pour le titre pixel, Source Serif pour le corps
+   LAYOUT: bandeau vert, titre + abstract, figure 1 pleine largeur, résultats chiffrés, corrélations, limites */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf7,#0b120d);--ink:light-dark(#141614,#e8eee8);--mut:light-dark(#5b625b,#97a397);--line:light-dark(#d9ddd6,#26332a);--g:#2bd94a;--gd:light-dark(#0f7a26,#5df07a);--zone:light-dark(#eef6ee,#122018);--h1:light-dark(#2a2a2a,#c9d2c9);--h2:light-dark(#c9a27a,#c9a27a);--h3:light-dark(#f2d2b6,#f4d8bf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}
+.top{background:#06210f;color:#d7ffdf;padding:10px max(5vw,16px);font:13px/1.4 Inter,system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+.top b{color:var(--g);font-weight:600}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font:700 clamp(30px,5.4vw,52px)/1.05 Silkscreen,monospace;margin:0 0 14px;text-wrap:balance}
+h1 span{color:var(--gd)}
+h2{font:600 24px/1.2 "Source Serif 4",serif;margin:40px 0 10px;text-wrap:balance}
+.auth{font:15px/1.5 Inter,sans-serif;color:var(--mut);margin:0 0 24px}
+.abs{border-left:3px solid var(--g);padding:4px 0 4px 18px;margin:0;max-width:70ch}
+.abs b{font:600 13px Inter,sans-serif;display:block;color:var(--gd)}
+p{max-width:70ch}
+.fig{background:var(--zone);border:1px solid var(--line);border-radius:6px;padding:14px}
+.fig svg{display:block;width:100%;height:auto}
+.cap{font:14px/1.5 Inter,sans-serif;color:var(--mut);margin-top:10px}
+.leg{display:flex;flex-wrap:wrap;gap:8px 20px;font:14px Inter,sans-serif;margin-top:10px}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:24px}
+.kpi div{background:var(--bg);padding:18px}
+.kpi strong{display:block;font:700 clamp(34px,6vw,48px)/1 Silkscreen,monospace;color:var(--gd)}
+.kpi span{font:14px/1.4 Inter,sans-serif;color:var(--mut)}
+.rows{font:15px Inter,sans-serif;margin-top:8px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.bar{height:22px;display:flex;border-radius:3px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.row em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font:15px Inter,sans-serif;margin-top:10px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ol li{margin-bottom:8px;max-width:68ch}
+details{margin-top:28px;font:15px Inter,sans-serif;border:1px solid var(--line);border-radius:6px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+textarea{width:100%;min-height:220px;font:14px/1.4 ui-monospace,monospace;background:var(--zone);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px;margin-top:10px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--gd);color:var(--bg);cursor:pointer;margin-top:10px}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+#err{color:#d33;margin-left:10px}
+footer{background:#06210f;color:#d7ffdf;text-align:center;font:700 clamp(16px,2.6vw,22px)/1.3 Silkscreen,monospace;padding:28px 16px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.row{grid-template-columns:6em minmax(0,1fr) 3.6em}}
+@media(prefers-reduced-motion:no-preference){.dot{animation:pop .5s ease-out both}@keyframes pop{from{opacity:0;transform:scale(.2)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="top"><span><b>preXiv:2612.00042</b> [q-bio.CRANE]</span><span>Déposé le 3 décembre 2026 · Non relu par les pairs (ni par les impairs)</span></div>
+
+<section class="band"><div class="wrap">
+<h1>Prévalence de l'alopécie dans une <span>conférence tech à la French</span></h1>
+<p class="auth">Un participant anonyme, rang du fond · Comité d'éthique : lui-même · Financement : aucun, comme d'habitude</p>
+<p class="abs"><b>Résumé</b>Le manifeste de l'événement exige de « publier ce que l'on mesure ». Nous avons donc mesuré la seule grandeur observable depuis le haut de l'amphithéâtre : la surface capillaire du public. Sur <span id="nA"></span> crânes résolus, <span id="pA"></span> présentent une calvitie partielle ou totale. L'ordinateur portable n'a aucun effet détectable. La position dans la salle non plus, mais nous en parlons quand même longuement.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="fig">
+<svg id="map" viewBox="0 0 1000 560" role="img" aria-label="Plan schématique de l'amphithéâtre, chaque point représente un crâne coloré selon sa classe"></svg>
+<div class="leg"><span><i style="background:var(--h1)"></i>Chevelu</span><span><i style="background:var(--h2)"></i>Dégarni</span><span><i style="background:var(--h3);box-shadow:inset -3px -3px 0 #0002"></i>Chauve ou rasé</span><span><i style="background:transparent;border:1px dashed var(--mut)"></i>Hors résolution</span></div>
+</div>
+<p class="cap">Figure 1. Représentation schématique de la salle vue du dessus. Les points sont placés au hasard dans chaque zone selon les effectifs mesurés : aucun point ne correspond à une personne réelle. Le plan est anonymisé, les crânes aussi.</p>
+
+<div class="kpi" id="kpi"></div>
+
+<h2>1. Méthode</h2>
+<p>Quatre photographies prises depuis le haut de l'amphithéâtre, pendant le panel « Une certaine idée de la Tech et de la science sur YouTube ». Classification à l'œil par un modèle de vision généraliste en trois classes. Les crânes trop éloignés pour être classés sont exclus, ce qui revient à ignorer les premiers rangs : c'est une tradition universitaire bien établie. Les doublons entre photos ont été retirés de façon approximative mais confiante.</p>
+
+<h2>2. Résultats par zone</h2>
+<div class="rows" id="zones"></div>
+<p class="cap">Tableau 1. Répartition par bloc de sièges. Le centre concentre les crânes brillants, probablement parce qu'il est mieux éclairé par la scène. Ou l'inverse.</p>
+
+<h2>3. Corrélations idiotes</h2>
+<table class="stack" id="corr"><thead><tr><th>Hypothèse</th><th>Groupe A</th><th>Groupe B</th><th>p</th><th>Conclusion</th></tr></thead><tbody></tbody></table>
+
+<h2>4. Limites</h2>
+<ol>
+<li>Biais de résolution : plus un crâne est loin, plus il paraît chevelu. La calvitie décroît donc avec la distance au photographe, ce qui est une découverte en soi.</li>
+<li>Données censurées : <span id="cens"></span> casquettes et bonnets rendent l'observation impossible. Nous ne formulons aucune hypothèse sur ce qu'ils cachent.</li>
+<li>Les reflets des projecteurs sur les crânes rasés gênent la distinction entre « chauve » et « rasé par choix esthétique ». Les deux sont fusionnés, par respect.</li>
+<li>L'étiologie n'est pas déterminée : génétique, rasoir ou simple choix de vie, la photo ne dit rien et nous non plus.</li>
+<li>Le classifieur n'a pas de cheveux. Conflit d'intérêts déclaré.</li>
+<li>n est faible, l'enthousiasme est fort. Conformément au manifeste : humilité sur les résultats, démesure sur les intentions.</li>
+</ol>
+
+<details>
+<summary>Données brutes (modifiables, pour la réplication)</summary>
+<p>Remplacez les chiffres par vos propres comptages et cliquez sur Recalculer. Tout le site se met à jour, y compris les p-values (test exact de Fisher bilatéral). Les effectifs de « profondeur » et « laptop » doivent totaliser le même n que les zones.</p>
+<textarea id="raw" spellcheck="false"></textarea>
+<button id="go" type="button">Recalculer</button><span id="err" role="status"></span>
+</details>
+</div></section>
+
+<footer>« Vive la République, vive l'Inférence ! »</footer>
+
+<script>
+{
+const DEF={
+ zones:[
+  {nom:"Bloc gauche",chevelu:33,degarni:8,chauve:5},
+  {nom:"Bloc central",chevelu:46,degarni:15,chauve:11},
+  {nom:"Bloc droit",chevelu:29,degarni:8,chauve:5}
+ ],
+ profondeur:{proches:{n:96,touches:34},medians:{n:64,touches:18}},
+ laptop:{avec:{n:11,touches:4},sans:{n:149,touches:48}},
+ censures:5
+};
+let D=JSON.parse(JSON.stringify(DEF));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=(a,b)=>b?(100*a/b).toLocaleString('fr-FR',{maximumFractionDigits:1})+"\u00a0%":"–";
+function wilson(k,n){if(!n)return[0,0];const z=1.96,p=k/n,c=(p+z*z/2/n)/(1+z*z/n),h=z*Math.sqrt(p*(1-p)/n+z*z/4/n/n)/(1+z*z/n);return[c-h,c+h]}
+const lf=[0];function lfac(n){for(let i=lf.length;i<=n;i++)lf[i]=lf[i-1]+Math.log(i);return lf[n]}
+function fisher(a,na,b,nb){const n=na+nb,k=a+b,lo=Math.max(0,k-nb),hi=Math.min(k,na);
+ const lp=x=>lfac(k)+lfac(n-k)+lfac(na)+lfac(nb)-lfac(n)-lfac(x)-lfac(k-x)-lfac(na-x)-lfac(nb-k+x);
+ const o=lp(a);let s=0;for(let x=lo;x<=hi;x++){const v=lp(x);if(v<=o+1e-7)s+=Math.exp(v)}return Math.min(1,s)}
+const fp=p=>p<0.001?"< 0,001":p.toLocaleString('fr-FR',{maximumFractionDigits:2});
+function rng(seed){return()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}}
+
+function render(){
+ const Z=D.zones,tot=Z.reduce((a,z)=>({c:a.c+z.chevelu,d:a.d+z.degarni,b:a.b+z.chauve}),{c:0,d:0,b:0});
+ const n=tot.c+tot.d+tot.b,t=tot.d+tot.b,[lo,hi]=wilson(t,n);
+ $('nA').textContent=n;$('pA').textContent=pct(t,n);$('cens').textContent=D.censures;
+ $('kpi').innerHTML=[
+  [pct(t,n),`des crânes sont dégarnis ou chauves (IC\u00a095\u00a0%\u00a0: ${pct(lo*100,100)} à ${pct(hi*100,100)})`],
+  [String(n),"crânes résolus sur quatre photographies"],
+  [pct(tot.b,n),"de chauves ou rasés, catégorie indécidable sous projecteurs"]
+ ].map(([a,b])=>`<div><strong>${esc(a)}</strong><span>${esc(b)}</span></div>`).join('');
+ $('zones').innerHTML=Z.map(z=>{const m=z.chevelu+z.degarni+z.chauve,w=v=>m?100*v/m:0;
+  return `<div class="row"><span>${esc(z.nom)}</span><div class="bar" title="${esc(z.chevelu)} / ${esc(z.degarni)} / ${esc(z.chauve)}"><i style="width:${w(z.chevelu)}%;background:var(--h1)"></i><i style="width:${w(z.degarni)}%;background:var(--h2)"></i><i style="width:${w(z.chauve)}%;background:var(--h3)"></i></div><em>${esc(pct(z.degarni+z.chauve,m))}</em></div>`}).join('');
+ const P=D.profondeur,L=D.laptop,pP=fisher(P.proches.touches,P.proches.n,P.medians.touches,P.medians.n),pL=fisher(L.avec.touches,L.avec.n,L.sans.touches,L.sans.n);
+ const verdict=(p,oui,non)=>p<0.05?oui:non;
+ const warn=(P.proches.n+P.medians.n!==n||L.avec.n+L.sans.n!==n)?' Attention : les effectifs des corrélations ne totalisent pas le n des zones.':'';
+ const corr=[
+  ["Les dégarnis s'assoient au fond pour qu'on les voie moins",`Rangs proches du photographe : ${pct(P.proches.touches,P.proches.n)} (n=${P.proches.n})`,`Rangs médians : ${pct(P.medians.touches,P.medians.n)} (n=${P.medians.n})`,fp(pP),verdict(pP,"Effet significatif. Le photographe est pourtant au fond, et il voit mieux ce qui est près de lui. Prudence.","La tendance va dans le sens de l'hypothèse mais n'est pas significative. Explication alternative : le photographe est au fond, et il voit mieux ce qui est près de lui.")],
+  ["Coder pendant un panel fait tomber les cheveux",`Portable ouvert : ${pct(L.avec.touches,L.avec.n)} (n=${L.avec.n})`,`Sans portable : ${pct(L.sans.touches,L.sans.n)} (n=${L.sans.n})`,fp(pL),verdict(pL,"Effet significatif. Fermez vos laptops.","Aucun effet. Les reviewers vont quand même demander plus de données.")],
+  ["La calvitie protège du froid de la clim","Non mesuré","Non mesuré","–","Hypothèse prometteuse, financement en cours de recherche."]
+ ];
+ $('corr').tBodies[0].innerHTML=corr.map(r=>`<tr>${r.map((c,i)=>`<td${i==3?' class="n"':''}>${esc(typeof c=="number"?c.toLocaleString('fr-FR'):c)}</td>`).join('')}</tr>`).join('');
+ $('err').textContent=warn;
+ drawMap(Z);
+}
+
+function drawMap(Z){
+ const s=$('map'),R=rng(42),cx=500,cy=-180,rows=13,far=4,out=[];
+ out.push(`<rect x="300" y="8" width="400" height="44" rx="4" fill="var(--g)"/><text x="500" y="38" text-anchor="middle" font-family="Silkscreen,monospace" font-size="22" fill="#06210f">SCÈNE</text>`);
+ const blocks=[[-0.62,-0.22],[-0.17,0.17],[0.22,0.62]],seats=[[],[],[]],over=[];
+ for(let r=0;r<rows;r++){const rad=330+r*30;
+  blocks.forEach(([a0,a1],b)=>{const k=Math.round((a1-a0)*rad/22);
+   for(let i=0;i<=k;i++){const a=a0+(a1-a0)*i/k;seats[b].push({x:cx+rad*Math.sin(a),y:cy+rad*Math.cos(a),r})}})}
+ seats.forEach((list,b)=>{
+  const z=Z[b]||{chevelu:0,degarni:0,chauve:0};
+  const near=list.filter(p=>p.r>=far),bag=[...Array(z.chevelu).fill(1),...Array(z.degarni).fill(2),...Array(z.chauve).fill(3)];
+  for(let i=bag.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
+  if(bag.length>near.length)over.push(z.nom);
+  const pick=near.map(p=>({p,k:R()})).sort((a,b)=>a.k-b.k).slice(0,bag.length).map(o=>o.p);
+  list.forEach(p=>{if(p.r<far)out.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="8" fill="none" stroke="var(--mut)" stroke-dasharray="3 3"/>`);
+   else{const i=pick.indexOf(p);if(i<0)out.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="var(--line)"/>`);
+    else{const c=bag[i],col=c==1?'var(--h1)':c==2?'var(--h2)':'var(--h3)',d=(Math.min(i,60)*12)+'ms';
+     out.push(`<g class="dot" style="animation-delay:${d};transform-origin:${p.x.toFixed(1)}px ${p.y.toFixed(1)}px"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="9" fill="${col}"/>${c==3?`<circle cx="${(p.x-3).toFixed(1)}" cy="${(p.y-3).toFixed(1)}" r="2.6" fill="#fff" opacity=".85"/>`:''}</g>`)}}})
+ });
+ out.push(`<text x="500" y="548" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" fill="var(--mut)">▲ position du photographe (et de la science)</text>`);
+ s.innerHTML=out.join('');
+ if(over.length)$('err').textContent+=' Plan saturé pour : '+over.join(', ')+' (les chiffres restent justes, le dessin non).';
+}
+
+$('raw').value=JSON.stringify(D,null,1);
+$('go').addEventListener('click',()=>{
+ try{const v=JSON.parse($('raw').value);
+  if(!Array.isArray(v.zones)||v.zones.length!==3)throw new Error("Il faut exactement trois zones.");
+  v.zones.forEach(z=>['chevelu','degarni','chauve'].forEach(k=>{z[k]=Math.max(0,Math.min(150,parseInt(z[k],10)||0))}));
+  const N=x=>Math.max(0,parseInt(x,10)||0),G=o=>({n:N(o&&o.n),touches:Math.min(N(o&&o.n),N(o&&o.touches))});
+  v.profondeur={proches:G(v.profondeur?.proches),medians:G(v.profondeur?.medians)};v.laptop={avec:G(v.laptop?.avec),sans:G(v.laptop?.sans)};v.censures=N(v.censures);
+  D=v;render();
+ }catch(e){$('err').textContent="Données invalides : "+e.message}
+});
+render();
+}
+</script>
+</body>
+</html>
